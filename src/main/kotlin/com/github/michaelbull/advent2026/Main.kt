@@ -1,0 +1,26 @@
+package com.github.michaelbull.advent2026
+
+import com.github.michaelbull.advent2026.day01.Day01
+import kotlin.time.measureTimedValue
+
+fun main() {
+    val puzzles = listOf(
+        Day01,
+    )
+
+    for (puzzle in puzzles) {
+        puzzle.solve()
+    }
+}
+
+private fun <T : Any, V : Any> Puzzle<T, V>.solve() {
+    println("")
+    println("Day $day:")
+
+    for ((val index, val solution = value) in solutions().withIndex()) {
+        (val answer = value, val duration) = measureTimedValue { solve(solution) }
+        println("  part ${index + 1}:")
+        println("    duration: $duration")
+        println("    answer:   $answer")
+    }
+}
