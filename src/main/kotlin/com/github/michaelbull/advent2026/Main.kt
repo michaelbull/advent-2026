@@ -1,11 +1,13 @@
 package com.github.michaelbull.advent2026
 
 import com.github.michaelbull.advent2026.day01.Day01
+import com.github.michaelbull.advent2026.day02.Day02
 import kotlin.time.measureTimedValue
 
 fun main() {
     val puzzles = listOf(
         Day01,
+        Day02,
     )
 
     for (puzzle in puzzles) {
