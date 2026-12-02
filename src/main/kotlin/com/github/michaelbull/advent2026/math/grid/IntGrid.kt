@@ -34,8 +34,8 @@ class IntGrid(
     val last = Vector2(xRange.last, yRange.last)
 
     init {
-        require(width > 0)
-        require(height > 0)
+        require(width > 0) { "width must be positive, but was $width" }
+        require(height > 0) { "height must be positive, but was $height" }
     }
 
     private val values = IntArray(width * height) { position ->
@@ -140,14 +140,14 @@ class IntGrid(
 
     override fun equals(other: Any?): Boolean {
         return if (other is IntGrid) {
-            values.contentEquals(other.values)
+            width == other.width && height == other.height && values.contentEquals(other.values)
         } else {
             false
         }
     }
 
     override fun hashCode(): Int {
-        return values.contentHashCode()
+        return (31 * width) + values.contentHashCode()
     }
 
     override fun toString(): String {
@@ -157,8 +157,8 @@ class IntGrid(
     }
 
     private inline fun forEachPosition(action: (Int, Int) -> Unit) {
-        for (x in xRange) {
-            for (y in yRange) {
+        for (y in yRange) {
+            for (x in xRange) {
                 action(x, y)
             }
         }
@@ -191,7 +191,10 @@ class IntGrid(
             val value = get(x, y)
 
             if (x == xRange.last && y == yRange.last) {
-                if (!hasNext) throw NoSuchElementException()
+                if (!hasNext) {
+                    throw NoSuchElementException()
+                }
+
                 hasNext = false
             } else {
                 step()

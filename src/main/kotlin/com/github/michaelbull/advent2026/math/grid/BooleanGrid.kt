@@ -18,8 +18,8 @@ class BooleanGrid(
     private val values = BitSet(width * height)
 
     init {
-        require(width > 0)
-        require(height > 0)
+        require(width > 0) { "width must be positive, but was $width" }
+        require(height > 0) { "height must be positive, but was $height" }
 
         forEachPosition { x, y ->
             val position = Vector2(x, y)
@@ -123,25 +123,31 @@ class BooleanGrid(
 
     override fun equals(other: Any?): Boolean {
         return if (other is BooleanGrid) {
-            values == other.values
+            width == other.width && height == other.height && values == other.values
         } else {
             false
         }
     }
 
     override fun hashCode(): Int {
-        return values.hashCode()
+        return (31 * width) + values.hashCode()
     }
 
     override fun toString(): String {
         return yRange.joinToString(separator = "\n") { y ->
-            xRange.map { x -> this[x, y] }.joinToString(separator = "")
+            xRange.joinToString(separator = "") { x ->
+                if (this[x, y]) {
+                    TRUE_CHAR
+                } else {
+                    FALSE_CHAR
+                }
+            }
         }
     }
 
     private inline fun forEachPosition(action: (Int, Int) -> Unit) {
-        for (x in xRange) {
-            for (y in yRange) {
+        for (y in yRange) {
+            for (x in xRange) {
                 action(x, y)
             }
         }
@@ -174,7 +180,10 @@ class BooleanGrid(
             val value = get(x, y)
 
             if (x == xRange.last && y == yRange.last) {
-                if (!hasNext) throw NoSuchElementException()
+                if (!hasNext) {
+                    throw NoSuchElementException()
+                }
+
                 hasNext = false
             } else {
                 step()
@@ -201,5 +210,7 @@ class BooleanGrid(
 
     private companion object {
         private const val DEFAULT_VALUE = false
+        private const val TRUE_CHAR = "#"
+        private const val FALSE_CHAR = "."
     }
 }

@@ -9,7 +9,7 @@ class ForestDisjointSet<T> private constructor(
 
     constructor(elements: List<T>) : this(
         indexToElement = elements,
-        elementToIndex = elements.withIndex().associate { (index, element) -> element to index },
+        elementToIndex = elements.withIndex().associate { (val index, val element = value) -> element to index },
         parents = IntArray(elements.size) { it },
         ranks = IntArray(elements.size) { 0 },
     )
@@ -42,29 +42,12 @@ class ForestDisjointSet<T> private constructor(
         val rootA = rootOf(a)
         val rootB = rootOf(b)
 
-        if (rootA == rootB) {
-            return false
+        return if (rootA == rootB) {
+            false
+        } else {
+            link(rootA, rootB)
+            true
         }
-
-        val rankA = ranks[rootA]
-        val rankB = ranks[rootB]
-
-        when {
-            rankA < rankB -> {
-                parents[rootA] = rootB
-            }
-
-            rankA > rankB -> {
-                parents[rootB] = rootA
-            }
-
-            else -> {
-                parents[rootB] = rootA
-                ranks[rootA]++
-            }
-        }
-
-        return true
     }
 
     override fun sameSet(a: T, b: T): Boolean {
@@ -76,6 +59,13 @@ class ForestDisjointSet<T> private constructor(
             .groupBy(::findRoot)
             .values
             .mapTo(mutableSetOf(), ::toElementSet)
+    }
+
+    override fun partitionSizes(): Collection<Int> {
+        return parents.indices
+            .groupingBy(::findRoot)
+            .eachCount()
+            .values
     }
 
     private fun rootOf(element: T): Int {
@@ -94,23 +84,14 @@ class ForestDisjointSet<T> private constructor(
         return indices.mapTo(mutableSetOf(), ::elementAt)
     }
 
-    override fun partitionSizes(): Collection<Int> {
-        return parents.indices
-            .groupingBy(::findRoot)
-            .eachCount()
-            .values
-    }
-
     override fun equals(other: Any?): Boolean {
-        if (this === other) {
-            return true
+        return if (this === other) {
+            true
+        } else if (other is DisjointSet<*>) {
+            partitions() == other.partitions()
+        } else {
+            false
         }
-
-        if (other !is DisjointSet<*>) {
-            return false
-        }
-
-        return partitions() == other.partitions()
     }
 
     override fun hashCode(): Int {
@@ -136,13 +117,31 @@ class ForestDisjointSet<T> private constructor(
     }
 
     private tailrec fun compressPath(from: Int, to: Int) {
-        if (from == to) {
-            return
+        if (from != to) {
+            val next = parents[from]
+            parents[from] = to
+            compressPath(next, to)
         }
+    }
 
-        val next = parents[from]
-        parents[from] = to
-        compressPath(next, to)
+    private fun link(rootA: Int, rootB: Int) {
+        val rankA = ranks[rootA]
+        val rankB = ranks[rootB]
+
+        when {
+            rankA < rankB -> {
+                parents[rootA] = rootB
+            }
+
+            rankA > rankB -> {
+                parents[rootB] = rootA
+            }
+
+            else -> {
+                parents[rootB] = rootA
+                ranks[rootA]++
+            }
+        }
     }
 }
 

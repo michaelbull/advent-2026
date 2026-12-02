@@ -83,7 +83,10 @@ open class Vector2Progression internal constructor(
             val value = next
 
             if (value == last) {
-                if (!hasNext) throw NoSuchElementException()
+                if (!hasNext) {
+                    throw NoSuchElementException()
+                }
+
                 hasNext = false
             } else {
                 next = next.step()

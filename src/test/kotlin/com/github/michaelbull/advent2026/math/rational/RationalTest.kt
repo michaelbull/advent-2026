@@ -9,22 +9,22 @@ import kotlin.test.assertTrue
 class RationalTest {
 
     @Test
-    fun `Int toRational`() {
+    fun `Int toRational creates whole number`() {
         assertEquals(Rational(5), 5.toRational())
     }
 
     @Test
-    fun `Int over Int`() {
+    fun `Int over Int creates fraction`() {
         assertEquals(Rational(1, 2), 1 over 2)
     }
 
     @Test
-    fun `Long toRational`() {
+    fun `Long toRational creates whole number`() {
         assertEquals(Rational(5L), 5L.toRational())
     }
 
     @Test
-    fun `Long over Long`() {
+    fun `Long over Long creates fraction`() {
         assertEquals(Rational(1L, 2L), 1L over 2L)
     }
 
@@ -34,7 +34,7 @@ class RationalTest {
     }
 
     @Test
-    fun `negative numerator preserved`() {
+    fun `negative numerator is preserved`() {
         assertEquals(-3L, Rational(-3, 4).numerator)
     }
 
@@ -44,7 +44,7 @@ class RationalTest {
     }
 
     @Test
-    fun `both negative becomes positive`() {
+    fun `negative numerator and denominator become positive`() {
         assertEquals(3L, Rational(-3, -4).numerator)
     }
 
@@ -56,7 +56,7 @@ class RationalTest {
     }
 
     @Test
-    fun `absoluteValue of positive unchanged`() {
+    fun `absoluteValue of positive is unchanged`() {
         assertEquals(Rational(3, 4), Rational(3, 4).absoluteValue)
     }
 
@@ -78,9 +78,14 @@ class RationalTest {
     }
 
     @Test
-    fun `destructuring returns numerator and denominator`() {
-        val [numerator, denominator] = Rational(3, 4)
+    fun `positional destructuring returns numerator first`() {
+        val [numerator, _] = Rational(3, 4)
         assertEquals(3L, numerator)
+    }
+
+    @Test
+    fun `positional destructuring returns denominator second`() {
+        val [_, denominator] = Rational(3, 4)
         assertEquals(4L, denominator)
     }
 
@@ -90,12 +95,12 @@ class RationalTest {
     }
 
     @Test
-    fun `plus with same denominator`() {
+    fun `plus adds fractions with same denominator`() {
         assertEquals(Rational(1, 2), Rational(1, 4) + Rational(1, 4))
     }
 
     @Test
-    fun `plus with different denominators`() {
+    fun `plus adds fractions with different denominators`() {
         assertEquals(Rational(7, 12), Rational(1, 3) + Rational(1, 4))
     }
 
@@ -110,22 +115,22 @@ class RationalTest {
     }
 
     @Test
-    fun `minus to zero`() {
+    fun `minus of equal values is zero`() {
         assertEquals(Rational.ZERO, Rational(1, 4) - Rational(1, 4))
     }
 
     @Test
-    fun `minus with different denominators`() {
+    fun `minus subtracts fractions with different denominators`() {
         assertEquals(Rational(1, 12), Rational(1, 3) - Rational(1, 4))
     }
 
     @Test
-    fun `times returns correct result`() {
+    fun `times multiplies fractions`() {
         assertEquals(Rational(1, 6), Rational(1, 2) * Rational(1, 3))
     }
 
     @Test
-    fun `div returns correct result`() {
+    fun `div divides fractions`() {
         assertEquals(Rational(3, 2), Rational(1, 2) / Rational(1, 3))
     }
 
@@ -207,12 +212,12 @@ class RationalTest {
     }
 
     @Test
-    fun `copy with new numerator`() {
+    fun `copy replaces numerator`() {
         assertEquals(Rational(3, 2), Rational(1, 2).copy(numerator = 3))
     }
 
     @Test
-    fun `copy with new denominator`() {
+    fun `copy replaces denominator`() {
         assertEquals(Rational(1, 4), Rational(1, 2).copy(denominator = 4))
     }
 
@@ -222,7 +227,7 @@ class RationalTest {
     }
 
     @Test
-    fun `reciprocal of negative`() {
+    fun `reciprocal of negative keeps sign in numerator`() {
         assertEquals(Rational(-2, 1), Rational(-1, 2).reciprocal())
     }
 
@@ -244,47 +249,76 @@ class RationalTest {
     }
 
     @Test
-    fun `toString integer without denominator`() {
+    fun `toString renders integer without denominator`() {
         assertEquals("5", Rational(5).toString())
     }
 
     @Test
-    fun `toString fraction with denominator`() {
+    fun `toString renders fraction with denominator`() {
         assertEquals("1/2", Rational(1, 2).toString())
     }
 
     @Test
-    fun `compareTo greater than`() {
+    fun `compareTo orders larger fraction after smaller`() {
         assertTrue(Rational(1, 2) > Rational(1, 3))
     }
 
     @Test
-    fun `compareTo less than`() {
+    fun `compareTo orders smaller fraction before larger`() {
         assertTrue(Rational(1, 3) < Rational(1, 2))
     }
 
     @Test
-    fun `compareTo equal`() {
+    fun `equals compares values in lowest terms`() {
         assertEquals(Rational(2, 4), Rational(1, 2))
     }
 
     @Test
-    fun `ZERO numerator`() {
+    fun `ZERO has numerator zero`() {
         assertEquals(0L, Rational.ZERO.numerator)
     }
 
     @Test
-    fun `ZERO denominator`() {
+    fun `ZERO has denominator one`() {
         assertEquals(1L, Rational.ZERO.denominator)
     }
 
     @Test
-    fun `ONE numerator`() {
+    fun `ONE has numerator one`() {
         assertEquals(1L, Rational.ONE.numerator)
     }
 
     @Test
-    fun `ONE denominator`() {
+    fun `ONE has denominator one`() {
         assertEquals(1L, Rational.ONE.denominator)
+    }
+
+    @Test
+    fun `NEGATIVE_ONE has numerator negative one`() {
+        assertEquals(-1L, Rational.NEGATIVE_ONE.numerator)
+    }
+
+    @Test
+    fun `compareTo returns zero for equal values`() {
+        assertEquals(0, Rational(2, 4).compareTo(Rational(1, 2)))
+    }
+
+    @Test
+    fun `times reduces result to lowest terms`() {
+        assertEquals(Rational(1, 2), Rational(2, 3) * Rational(3, 4))
+    }
+
+    @Test
+    fun `numerator out of Int range throws ArithmeticException`() {
+        assertFailsWith<ArithmeticException> {
+            Rational(Int.MAX_VALUE.toLong() + 1)
+        }
+    }
+
+    @Test
+    fun `denominator out of Int range throws ArithmeticException`() {
+        assertFailsWith<ArithmeticException> {
+            Rational(1L, Int.MAX_VALUE.toLong() + 1)
+        }
     }
 }

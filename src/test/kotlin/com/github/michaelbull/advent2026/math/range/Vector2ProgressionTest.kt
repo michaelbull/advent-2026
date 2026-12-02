@@ -4,13 +4,12 @@ import com.github.michaelbull.advent2026.math.Vector2
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
-import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class Vector2ProgressionTest {
 
     @Test
-    fun `zero step`() {
+    fun `step throws for zero step`() {
         val start = Vector2(10, 0)
         val endInclusive = Vector2(0, 0)
         val step = Vector2(0, 0)
@@ -21,39 +20,32 @@ class Vector2ProgressionTest {
     }
 
     @Test
-    fun `empty progression in one dimension`() {
+    fun `is empty when start is after end in one dimension`() {
         val start = Vector2(10, 0)
         val endInclusive = Vector2(0, 0)
         val step = Vector2(1, 0)
 
         val progression = (start..endInclusive).step(step)
-        val iterator = progression.iterator()
-
-        assertFalse(iterator.hasNext())
+        assertEquals(emptyList(), progression.toList())
     }
 
     @Test
-    fun `empty progression in two dimensions`() {
+    fun `is empty when start is after end in two dimensions`() {
         val start = Vector2(10, 10)
         val endInclusive = Vector2(0, 0)
         val step = Vector2(1, 1)
 
         val progression = (start..endInclusive).step(step)
-        val iterator = progression.iterator()
-
-        assertFalse(iterator.hasNext())
+        assertEquals(emptyList(), progression.toList())
     }
 
     @Test
-    fun `positive step in one dimension`() {
+    fun `iterates with positive step in one dimension`() {
         val first = Vector2(0, 0)
         val last = Vector2(0, 10)
         val step = Vector2(0, 3)
 
         val progression = (first..last).step(step)
-        val iterator = progression.iterator()
-
-        assertTrue(iterator.hasNext())
 
         val expected = listOf(
             Vector2(0, 0),
@@ -62,23 +54,16 @@ class Vector2ProgressionTest {
             Vector2(0, 9),
         )
 
-        for (vector in expected) {
-            assertEquals(vector, iterator.next())
-        }
-
-        assertFalse(iterator.hasNext())
+        assertEquals(expected, progression.toList())
     }
 
     @Test
-    fun `positive step in two dimensions`() {
+    fun `iterates with positive step in two dimensions`() {
         val first = Vector2(0, 0)
         val last = Vector2(10, 10)
         val step = Vector2(3, 3)
 
         val progression = (first..last).step(step)
-        val iterator = progression.iterator()
-
-        assertTrue(iterator.hasNext())
 
         val expected = listOf(
             Vector2(0, 0),
@@ -99,15 +84,11 @@ class Vector2ProgressionTest {
             Vector2(9, 9),
         )
 
-        for (vector in expected) {
-            assertEquals(vector, iterator.next())
-        }
-
-        assertFalse(iterator.hasNext())
+        assertEquals(expected, progression.toList())
     }
 
     @Test
-    fun `negative step in one dimension`() {
+    fun `iterates with negative step in one dimension`() {
         val first = Vector2(10, 10)
         val last = Vector2(0, 10)
         val step = Vector2(3, 0)
@@ -130,7 +111,7 @@ class Vector2ProgressionTest {
     }
 
     @Test
-    fun `negative step in two dimensions`() {
+    fun `iterates with negative step in two dimensions`() {
         val first = Vector2(10, 10)
         val last = Vector2(0, 0)
         val step = Vector2(3, 3)

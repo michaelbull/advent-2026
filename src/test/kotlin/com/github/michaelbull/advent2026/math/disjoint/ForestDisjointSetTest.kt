@@ -29,13 +29,13 @@ class ForestDisjointSetTest {
     @Test
     fun `contains returns true for element in set`() {
         val set = listOf("a", "b", "c").toMutableDisjointSet()
-        assertTrue(set.contains("b"))
+        assertTrue("b" in set)
     }
 
     @Test
     fun `contains returns false for element not in set`() {
         val set = listOf("a", "b", "c").toMutableDisjointSet()
-        assertFalse(set.contains("d"))
+        assertFalse("d" in set)
     }
 
     @Test
@@ -153,29 +153,29 @@ class ForestDisjointSetTest {
 
     @Test
     fun `equals returns true for same partitions`() {
-        val set1 = listOf("a", "b", "c").toMutableDisjointSet()
-        val set2 = listOf("a", "b", "c").toMutableDisjointSet()
-        set1.union("a", "b")
-        set2.union("b", "a")
-        assertEquals(set1, set2)
+        val set = listOf("a", "b", "c").toMutableDisjointSet()
+        val other = listOf("a", "b", "c").toMutableDisjointSet()
+        set.union("a", "b")
+        other.union("b", "a")
+        assertEquals(set, other)
     }
 
     @Test
     fun `equals returns false for different partitions`() {
-        val set1 = listOf("a", "b", "c").toMutableDisjointSet()
-        val set2 = listOf("a", "b", "c").toMutableDisjointSet()
-        set1.union("a", "b")
-        set2.union("a", "c")
-        assertNotEquals(set1, set2)
+        val set = listOf("a", "b", "c").toMutableDisjointSet()
+        val other = listOf("a", "b", "c").toMutableDisjointSet()
+        set.union("a", "b")
+        other.union("a", "c")
+        assertNotEquals(set, other)
     }
 
     @Test
     fun `hashCode is same for equal sets`() {
-        val set1 = listOf("a", "b", "c").toMutableDisjointSet()
-        val set2 = listOf("a", "b", "c").toMutableDisjointSet()
-        set1.union("a", "b")
-        set2.union("b", "a")
-        assertEquals(set1.hashCode(), set2.hashCode())
+        val set = listOf("a", "b", "c").toMutableDisjointSet()
+        val other = listOf("a", "b", "c").toMutableDisjointSet()
+        set.union("a", "b")
+        other.union("b", "a")
+        assertEquals(set.hashCode(), other.hashCode())
     }
 
     @Test
@@ -183,5 +183,14 @@ class ForestDisjointSetTest {
         val set = listOf("a", "b").toMutableDisjointSet()
         set.union("a", "b")
         assertEquals("[[a, b]]", set.toString())
+    }
+
+    @Test
+    fun `find returns same root for every element after chained unions`() {
+        val set = listOf("a", "b", "c", "d").toMutableDisjointSet()
+        set.union("a", "b")
+        set.union("c", "d")
+        set.union("b", "d")
+        assertEquals(set.find("a"), set.find("d"))
     }
 }

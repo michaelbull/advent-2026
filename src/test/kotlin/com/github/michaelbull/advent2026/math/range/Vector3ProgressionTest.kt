@@ -10,7 +10,7 @@ import kotlin.test.assertTrue
 class Vector3ProgressionTest {
 
     @Test
-    fun `zero step`() {
+    fun `step throws for zero step`() {
         val start = Vector3(10, 0, 0)
         val endInclusive = Vector3(0, 0, 0)
         val step = Vector3(0, 0, 0)
@@ -21,7 +21,7 @@ class Vector3ProgressionTest {
     }
 
     @Test
-    fun `empty progression in one dimension`() {
+    fun `is empty when start is after end in one dimension`() {
         val start = Vector3(10, 0, 0)
         val endInclusive = Vector3(0, 0, 0)
         val step = Vector3(1, 0, 0)
@@ -34,39 +34,32 @@ class Vector3ProgressionTest {
     }
 
     @Test
-    fun `empty progression in two dimensions`() {
+    fun `is empty when start is after end in two dimensions`() {
         val start = Vector3(10, 10, 0)
         val endInclusive = Vector3(0, 0, 0)
         val step = Vector3(1, 1, 0)
 
         val progression = (start..endInclusive).step(step)
-        val iterator = progression.iterator()
-
-        assertFalse(iterator.hasNext())
+        assertEquals(emptyList(), progression.toList())
     }
 
     @Test
-    fun `empty progression in three dimensions`() {
+    fun `is empty when start is after end in three dimensions`() {
         val start = Vector3(10, 10, 3)
         val endInclusive = Vector3(0, 0, 0)
         val step = Vector3(1, 1, 1)
 
         val progression = (start..endInclusive).step(step)
-        val iterator = progression.iterator()
-
-        assertFalse(iterator.hasNext())
+        assertEquals(emptyList(), progression.toList())
     }
 
     @Test
-    fun `positive step in one dimension`() {
+    fun `iterates with positive step in one dimension`() {
         val start = Vector3(0, 4, 8)
         val endInclusive = Vector3(11, 4, 8)
         val step = Vector3(2, 0, 0)
 
         val progression = (start..endInclusive).step(step)
-        val iterator = progression.iterator()
-
-        assertTrue(iterator.hasNext())
 
         val expected = listOf(
             Vector3(0, 4, 8),
@@ -77,23 +70,16 @@ class Vector3ProgressionTest {
             Vector3(10, 4, 8),
         )
 
-        for (vector in expected) {
-            assertEquals(vector, iterator.next())
-        }
-
-        assertFalse(iterator.hasNext())
+        assertEquals(expected, progression.toList())
     }
 
     @Test
-    fun `positive step in two dimensions`() {
+    fun `iterates with positive step in two dimensions`() {
         val start = Vector3(0, 4, 8)
         val endInclusive = Vector3(11, 10, 8)
         val step = Vector3(2, 3, 0)
 
         val progression = (start..endInclusive).step(step)
-        val iterator = progression.iterator()
-
-        assertTrue(iterator.hasNext())
 
         val expected = listOf(
             Vector3(0, 4, 8),
@@ -116,23 +102,16 @@ class Vector3ProgressionTest {
             Vector3(10, 10, 8),
         )
 
-        for (vector in expected) {
-            assertEquals(vector, iterator.next())
-        }
-
-        assertFalse(iterator.hasNext())
+        assertEquals(expected, progression.toList())
     }
 
     @Test
-    fun `positive step in three dimensions`() {
+    fun `iterates with positive step in three dimensions`() {
         val start = Vector3(0, 0, 0)
         val endInclusive = Vector3(10, 10, 10)
         val step = Vector3(3, 3, 3)
 
         val progression = (start..endInclusive).step(step)
-        val iterator = progression.iterator()
-
-        assertTrue(iterator.hasNext())
 
         val expected = listOf(
             Vector3(0, 0, 0),
@@ -201,23 +180,16 @@ class Vector3ProgressionTest {
             Vector3(9, 9, 9),
         )
 
-        for (vector in expected) {
-            assertEquals(vector, iterator.next())
-        }
-
-        assertFalse(iterator.hasNext())
+        assertEquals(expected, progression.toList())
     }
 
     @Test
-    fun `negative step in one dimension`() {
+    fun `iterates with negative step in one dimension`() {
         val start = Vector3(10, 10, 10)
         val endInclusive = Vector3(0, 10, 10)
         val step = Vector3(3, 0, 0)
 
         val progression = (start downTo endInclusive).step(step)
-        val iterator = progression.iterator()
-
-        assertTrue(iterator.hasNext())
 
         val expected = listOf(
             Vector3(10, 10, 10),
@@ -226,23 +198,16 @@ class Vector3ProgressionTest {
             Vector3(1, 10, 10),
         )
 
-        for (vector in expected) {
-            assertEquals(vector, iterator.next())
-        }
-
-        assertFalse(iterator.hasNext())
+        assertEquals(expected, progression.toList())
     }
 
     @Test
-    fun `negative step in two dimensions`() {
+    fun `iterates with negative step in two dimensions`() {
         val start = Vector3(10, 10, 10)
         val endInclusive = Vector3(0, 0, 10)
         val step = Vector3(3, 3, 0)
 
         val progression = (start downTo endInclusive).step(step)
-        val iterator = progression.iterator()
-
-        assertTrue(iterator.hasNext())
 
         val expected = listOf(
             Vector3(10, 10, 10),
@@ -263,23 +228,16 @@ class Vector3ProgressionTest {
             Vector3(1, 1, 10),
         )
 
-        for (vector in expected) {
-            assertEquals(vector, iterator.next())
-        }
-
-        assertFalse(iterator.hasNext())
+        assertEquals(expected, progression.toList())
     }
 
     @Test
-    fun `negative step in three dimensions`() {
+    fun `iterates with negative step in three dimensions`() {
         val start = Vector3(10, 10, 10)
         val endInclusive = Vector3(0, 0, 0)
         val step = Vector3(3, 3, 3)
 
         val progression = (start downTo endInclusive).step(step)
-        val iterator = progression.iterator()
-
-        assertTrue(iterator.hasNext())
 
         val expected = listOf(
             Vector3(10, 10, 10),
@@ -348,10 +306,6 @@ class Vector3ProgressionTest {
             Vector3(1, 1, 1),
         )
 
-        for (vector in expected) {
-            assertEquals(vector, iterator.next())
-        }
-
-        assertFalse(iterator.hasNext())
+        assertEquals(expected, progression.toList())
     }
 }

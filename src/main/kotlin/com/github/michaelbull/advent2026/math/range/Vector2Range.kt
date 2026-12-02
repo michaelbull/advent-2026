@@ -1,6 +1,8 @@
 package com.github.michaelbull.advent2026.math.range
 
 import com.github.michaelbull.advent2026.math.Vector2
+import com.github.michaelbull.advent2026.math.Vector2.Companion.MAX_VALUE
+import com.github.michaelbull.advent2026.math.Vector2.Companion.MIN_VALUE
 import com.github.michaelbull.advent2026.math.Vector2.Companion.UP
 
 class Vector2Range(
@@ -49,6 +51,6 @@ class Vector2Range(
     }
 
     companion object {
-        val EMPTY = Vector2Range(Vector2.MAX_VALUE, Vector2.MIN_VALUE)
+        val EMPTY = Vector2Range(MAX_VALUE, MIN_VALUE)
     }
 }

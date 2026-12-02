@@ -122,7 +122,7 @@ data class Vector2(
     fun abs(): Vector2 {
         return copy(
             x = abs(this.x),
-            y = abs(this.y)
+            y = abs(this.y),
         )
     }
 
@@ -175,11 +175,29 @@ data class Vector2(
             Vector2::y,
         )
 
-        val MIN_VALUE = Vector2(Int.MIN_VALUE, Int.MIN_VALUE)
-        val MAX_VALUE = Vector2(Int.MAX_VALUE, Int.MAX_VALUE)
+        val MIN_VALUE = Vector2(
+            x = Int.MIN_VALUE,
+            y = Int.MIN_VALUE,
+        )
 
-        val ZERO = Vector2(0, 0)
-        val UP = Vector2(+1, +1)
-        val DOWN = Vector2(-1, -1)
+        val MAX_VALUE = Vector2(
+            x = Int.MAX_VALUE,
+            y = Int.MAX_VALUE,
+        )
+
+        val ZERO = Vector2(
+            x = 0,
+            y = 0,
+        )
+
+        val UP = Vector2(
+            x = +1,
+            y = +1,
+        )
+
+        val DOWN = Vector2(
+            x = -1,
+            y = -1,
+        )
     }
 }

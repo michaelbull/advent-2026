@@ -2,12 +2,17 @@ package com.github.michaelbull.advent2026.math
 
 import kotlin.math.abs
 
+/**
+ * Calculates the midpoint of [left] and [right] without the overflow of `(left + right) / 2`.
+ */
 fun safeMidpoint(left: Int, right: Int): Int {
     return (left and right) + ((left xor right) shr 1)
 }
 
-/* https://en.wikipedia.org/wiki/Greatest_common_divisor */
-
+/**
+ * Calculates the [greatest common divisor](https://en.wikipedia.org/wiki/Greatest_common_divisor)
+ * of [a] and [b].
+ */
 tailrec fun greatestCommonDivisor(a: Long, b: Long): Long {
     return if (b == 0L) {
         a
@@ -24,8 +29,13 @@ fun Sequence<Long>.greatestCommonDivisor(): Long {
     return reduce(::greatestCommonDivisor)
 }
 
+/**
+ * Calculates the [least common multiple](https://en.wikipedia.org/wiki/Least_common_multiple)
+ * of [a] and [b]. Divides before it multiplies, so the result overflows only if the
+ * least common multiple itself is out of range.
+ */
 fun leastCommonMultiple(a: Long, b: Long): Long {
-    return abs(a * b) / greatestCommonDivisor(a, b)
+    return abs((a / greatestCommonDivisor(a, b)) * b)
 }
 
 fun Iterable<Long>.leastCommonMultiple(): Long {
@@ -36,12 +46,16 @@ fun Sequence<Long>.leastCommonMultiple(): Long {
     return reduce(::leastCommonMultiple)
 }
 
-/* https://en.wikipedia.org/wiki/Triangular_number */
-
+/**
+ * Calculates the [triangular number](https://en.wikipedia.org/wiki/Triangular_number) of [n].
+ */
 fun triangular(n: Int): Int {
     return (n * (n + 1)) / 2
 }
 
+/**
+ * Calculates the [triangular number](https://en.wikipedia.org/wiki/Triangular_number) of [n].
+ */
 fun triangular(n: Long): Long {
     return (n * (n + 1)) / 2
 }

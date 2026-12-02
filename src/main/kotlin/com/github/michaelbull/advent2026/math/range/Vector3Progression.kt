@@ -17,7 +17,7 @@ infix fun Vector3Progression.step(step: Vector3): Vector3Progression {
     val progressionStep = Vector3(
         x = if (this.step.x > 0) step.x else -step.x,
         y = if (this.step.y > 0) step.y else -step.y,
-        z = if (this.step.z > 0) step.z else -step.z
+        z = if (this.step.z > 0) step.z else -step.z,
     )
 
     return Vector3Progression.fromClosedRange(first, last, progressionStep)
@@ -89,7 +89,10 @@ open class Vector3Progression internal constructor(
             val value = next
 
             if (value == last) {
-                if (!hasNext) throw NoSuchElementException()
+                if (!hasNext) {
+                    throw NoSuchElementException()
+                }
+
                 hasNext = false
             } else {
                 next = next.step()

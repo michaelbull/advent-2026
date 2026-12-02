@@ -4,154 +4,371 @@ import com.github.michaelbull.advent2026.math.Vector2
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
+import kotlin.test.assertNotEquals
+import kotlin.test.assertTrue
 
 class CharGridTest {
 
     @Test
-    fun `get within bounds`() {
-        val map = CharGrid(width = 10, height = 10) { (x, y) ->
-            if (x == 3 && y == 6) 'a' else 'b'
-        }
+    fun `get returns value at position`() {
+        val grid = """
+            abc
+            def
+        """.toCharGrid()
 
-        assertEquals('a', map[Vector2(3, 6)])
-        assertEquals('b', map[Vector2(2, 5)])
-        assertEquals('b', map[Vector2(0, 0)])
-        assertEquals('b', map[Vector2(9, 9)])
+        assertEquals('f', grid[Vector2(2, 1)])
     }
 
     @Test
-    fun `get below x bounds`() {
-        val map = CharGrid(width = 10, height = 20)
+    fun `get returns value at coordinates`() {
+        val grid = """
+            abc
+            def
+        """.toCharGrid()
+
+        assertEquals('b', grid[1, 0])
+    }
+
+    @Test
+    fun `get throws below x bounds`() {
+        val grid = """
+            abc
+            def
+        """.toCharGrid()
 
         val exception = assertFailsWith<IllegalArgumentException> {
-            map[Vector2(-5, 0)]
+            grid[Vector2(-1, 0)]
         }
 
-        assertEquals(exception.message, "x must be in 0..9, but was -5")
+        assertEquals("x must be in 0..2, but was -1", exception.message)
     }
 
     @Test
-    fun `get above x bounds`() {
-        val map = CharGrid(width = 10, height = 20)
+    fun `get throws above x bounds`() {
+        val grid = """
+            abc
+            def
+        """.toCharGrid()
 
         val exception = assertFailsWith<IllegalArgumentException> {
-            map[Vector2(15, 0)]
+            grid[Vector2(3, 0)]
         }
 
-        assertEquals(exception.message, "x must be in 0..9, but was 15")
+        assertEquals("x must be in 0..2, but was 3", exception.message)
     }
 
     @Test
-    fun `get below y bounds`() {
-        val map = CharGrid(width = 10, height = 20)
+    fun `get throws below y bounds`() {
+        val grid = """
+            abc
+            def
+        """.toCharGrid()
 
         val exception = assertFailsWith<IllegalArgumentException> {
-            map[Vector2(0, -7)]
+            grid[Vector2(0, -1)]
         }
 
-        assertEquals(exception.message, "y must be in 0..19, but was -7")
+        assertEquals("y must be in 0..1, but was -1", exception.message)
     }
 
     @Test
-    fun `get above y bounds`() {
-        val map = CharGrid(width = 10, height = 20)
+    fun `get throws above y bounds`() {
+        val grid = """
+            abc
+            def
+        """.toCharGrid()
 
         val exception = assertFailsWith<IllegalArgumentException> {
-            map[Vector2(0, 23)]
+            grid[Vector2(0, 2)]
         }
 
-        assertEquals(exception.message, "y must be in 0..19, but was 23")
+        assertEquals("y must be in 0..1, but was 2", exception.message)
     }
 
     @Test
-    fun `getOrDefault within bounds`() {
-        val map = CharGrid(width = 10, height = 20) { (x, _) ->
-            if ((x % 2) == 0) 'a' else 'b'
-        }
+    fun `set updates value at position`() {
+        val grid = """
+            abc
+            def
+        """.toCharGrid()
 
-        assertEquals('a', map.getOrDefault(Vector2(4, 6), Char.MIN_VALUE))
-        assertEquals('b', map.getOrDefault(Vector2(3, 6), Char.MIN_VALUE))
+        grid[Vector2(0, 0)] = 'z'
+
+        assertEquals('z', grid[Vector2(0, 0)])
     }
 
     @Test
-    fun `getOrDefault below x bounds`() {
-        val map = CharGrid(width = 10, height = 20) { (x, _) ->
-            if ((x % 2) == 0) 'a' else 'b'
-        }
+    fun `set updates value at coordinates`() {
+        val grid = """
+            abc
+            def
+        """.toCharGrid()
 
-        assertEquals(Char.MIN_VALUE, map.getOrDefault(Vector2(-4, 6), Char.MIN_VALUE))
+        grid[0, 1] = 'z'
+
+        assertEquals('z', grid[0, 1])
     }
 
     @Test
-    fun `getOrDefault above x bounds`() {
-        val map = CharGrid(width = 10, height = 20) { (x, _) ->
-            if ((x % 2) == 0) 'a' else 'b'
-        }
+    fun `contains returns true within bounds`() {
+        val grid = """
+            abc
+            def
+        """.toCharGrid()
 
-        assertEquals(Char.MIN_VALUE, map.getOrDefault(Vector2(22, 6), Char.MIN_VALUE))
+        assertTrue(Vector2(2, 1) in grid)
     }
 
     @Test
-    fun `getOrDefault below y bounds`() {
-        val map = CharGrid(width = 10, height = 20) { (x, _) ->
-            if ((x % 2) == 0) 'a' else 'b'
-        }
+    fun `contains returns false outside bounds`() {
+        val grid = """
+            abc
+            def
+        """.toCharGrid()
 
-        assertEquals(Char.MIN_VALUE, map.getOrDefault(Vector2(4, -5), Char.MIN_VALUE))
+        assertFalse(Vector2(3, 1) in grid)
     }
 
     @Test
-    fun `getOrDefault above y bounds`() {
-        val map = CharGrid(width = 10, height = 20) { (x, _) ->
-            if ((x % 2) == 0) 'a' else 'b'
-        }
+    fun `getOrDefault returns value within bounds`() {
+        val grid = """
+            abc
+            def
+        """.toCharGrid()
 
-        assertEquals(Char.MIN_VALUE, map.getOrDefault(Vector2(4, 28), Char.MIN_VALUE))
+        assertEquals('b', grid.getOrDefault(Vector2(1, 0), 'z'))
     }
 
     @Test
-    fun `getOrElse within bounds`() {
-        val map = CharGrid(width = 10, height = 20) { (x, _) ->
-            if ((x % 2) == 0) 'a' else 'b'
-        }
+    fun `getOrDefault returns default outside bounds`() {
+        val grid = """
+            abc
+            def
+        """.toCharGrid()
 
-        assertEquals('a', map.getOrElse(Vector2(4, 6)) { Char.MIN_VALUE })
-        assertEquals('b', map.getOrElse(Vector2(3, 6)) { Char.MIN_VALUE })
+        assertEquals('z', grid.getOrDefault(Vector2(3, 0), 'z'))
     }
 
     @Test
-    fun `getOrElse below x bounds`() {
-        val map = CharGrid(width = 10, height = 20) { (x, _) ->
-            if ((x % 2) == 0) 'a' else 'b'
-        }
+    fun `getOrDefault with coordinates returns default outside bounds`() {
+        val grid = """
+            abc
+            def
+        """.toCharGrid()
 
-        assertEquals(Char.MIN_VALUE, map.getOrElse(Vector2(-4, 6)) { Char.MIN_VALUE })
+        assertEquals('z', grid.getOrDefault(0, -1, 'z'))
     }
 
     @Test
-    fun `getOrElse above x bounds`() {
-        val map = CharGrid(width = 10, height = 20) { (x, _) ->
-            if ((x % 2) == 0) 'a' else 'b'
-        }
+    fun `getOrElse returns value within bounds`() {
+        val grid = """
+            abc
+            def
+        """.toCharGrid()
 
-        assertEquals(Char.MIN_VALUE, map.getOrElse(Vector2(22, 6)) { Char.MIN_VALUE })
+        assertEquals('b', grid.getOrElse(Vector2(1, 0)) { 'z' })
     }
 
     @Test
-    fun `getOrElse below y bounds`() {
-        val map = CharGrid(width = 10, height = 20) { (x, _) ->
-            if ((x % 2) == 0) 'a' else 'b'
-        }
+    fun `getOrElse returns default outside bounds`() {
+        val grid = """
+            abc
+            def
+        """.toCharGrid()
 
-        assertEquals(Char.MIN_VALUE, map.getOrElse(Vector2(4, -5)) { Char.MIN_VALUE })
+        assertEquals('z', grid.getOrElse(Vector2(3, 0)) { 'z' })
     }
 
     @Test
-    fun `getOrElse above y bounds`() {
-        val map = CharGrid(width = 10, height = 20) { (x, _) ->
-            if ((x % 2) == 0) 'a' else 'b'
+    fun `getOrElse with coordinates returns default outside bounds`() {
+        val grid = """
+            abc
+            def
+        """.toCharGrid()
+
+        assertEquals('z', grid.getOrElse(0, -1) { 'z' })
+    }
+
+    @Test
+    fun `copy returns equal grid`() {
+        val grid = """
+            abc
+            def
+        """.toCharGrid()
+
+        assertEquals(grid, grid.copy())
+    }
+
+    @Test
+    fun `copy with larger width fills new positions with default value`() {
+        val grid = """
+            abc
+            def
+        """.toCharGrid()
+
+        assertEquals(Char.MIN_VALUE, grid.copy(width = 4)[Vector2(3, 0)])
+    }
+
+    @Test
+    fun `copy with given default value fills new positions with it`() {
+        val grid = """
+            abc
+            def
+        """.toCharGrid()
+
+        assertEquals('z', grid.copy(height = 3, defaultValue = 'z')[Vector2(0, 2)])
+    }
+
+    @Test
+    fun `positions iterates row by row`() {
+        val grid = """
+            abc
+            def
+        """.toCharGrid()
+
+        val expected = listOf(
+            Vector2(0, 0),
+            Vector2(1, 0),
+            Vector2(2, 0),
+            Vector2(0, 1),
+            Vector2(1, 1),
+            Vector2(2, 1),
+        )
+
+        assertEquals(expected, grid.positions().toList())
+    }
+
+    @Test
+    fun `values iterates row by row`() {
+        val grid = """
+            abc
+            def
+        """.toCharGrid()
+
+        assertEquals(listOf('a', 'b', 'c', 'd', 'e', 'f'), grid.values().toList())
+    }
+
+    @Test
+    fun `iterator iterates positions row by row`() {
+        val grid = """
+            abc
+            def
+        """.toCharGrid()
+
+        val expected = listOf(
+            Vector2(0, 0),
+            Vector2(1, 0),
+            Vector2(2, 0),
+            Vector2(0, 1),
+            Vector2(1, 1),
+            Vector2(2, 1),
+        )
+
+        assertEquals(expected, grid.map(Pair<Vector2, Char>::first))
+    }
+
+    @Test
+    fun `iterator pairs each position with its value`() {
+        val grid = """
+            abc
+            def
+        """.toCharGrid()
+
+        assertEquals(listOf('a', 'b', 'c', 'd', 'e', 'f'), grid.map(Pair<Vector2, Char>::second))
+    }
+
+    @Test
+    fun `equals returns true for grids with same values`() {
+        val grid = """
+            abc
+            def
+        """.toCharGrid()
+
+        val other = """
+            abc
+            def
+        """.toCharGrid()
+
+        assertEquals(grid, other)
+    }
+
+    @Test
+    fun `equals returns false for grids with same values in different dimensions`() {
+        val grid = """
+            abc
+            def
+        """.toCharGrid()
+
+        val transposed = """
+            ab
+            cd
+            ef
+        """.toCharGrid()
+
+        assertNotEquals(grid, transposed)
+    }
+
+    @Test
+    fun `hashCode is same for equal grids`() {
+        val grid = """
+            abc
+            def
+        """.toCharGrid()
+
+        val other = """
+            abc
+            def
+        """.toCharGrid()
+
+        assertEquals(grid.hashCode(), other.hashCode())
+    }
+
+    @Test
+    fun `toString renders one line per row`() {
+        val grid = """
+            abc
+            def
+        """.toCharGrid()
+
+        assertEquals("abc\ndef", grid.toString())
+    }
+
+    @Test
+    fun `constructor throws for non-positive width`() {
+        val exception = assertFailsWith<IllegalArgumentException> {
+            CharGrid(width = 0, height = 1)
         }
 
-        assertEquals(Char.MIN_VALUE, map.getOrElse(Vector2(4, 28)) { Char.MIN_VALUE })
+        assertEquals("width must be positive, but was 0", exception.message)
+    }
+
+    @Test
+    fun `constructor throws for non-positive height`() {
+        val exception = assertFailsWith<IllegalArgumentException> {
+            CharGrid(width = 1, height = 0)
+        }
+
+        assertEquals("height must be positive, but was 0", exception.message)
+    }
+
+    @Test
+    fun `toCharGrid takes width from line length`() {
+        val grid = """
+            abc
+            def
+        """.toCharGrid()
+
+        assertEquals(3, grid.width)
+    }
+
+    @Test
+    fun `toCharGrid takes height from line count`() {
+        val grid = """
+            abc
+            def
+        """.toCharGrid()
+
+        assertEquals(2, grid.height)
     }
 }

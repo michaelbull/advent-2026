@@ -172,6 +172,10 @@ data class Vector3(
         return Vector3Range(this, other)
     }
 
+    operator fun rangeUntil(other: Vector3): Vector3Range {
+        return Vector3Range(this, other - 1)
+    }
+
     override fun compareTo(other: Vector3): Int {
         return when {
             x < other.x -> -1

@@ -23,6 +23,10 @@ application {
 
 kotlin {
     jvmToolchain(25)
+
+    compilerOptions {
+        freeCompilerArgs.add("-Xname-based-destructuring=name-mismatch")
+    }
 }
 
 tasks.test {

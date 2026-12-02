@@ -71,7 +71,11 @@ value class Rational private constructor(
         get() = (packed and TERM_MASK).toInt().toLong()
 
     val absoluteValue: Rational
-        get() = if (numerator < 0) -this else this
+        get() = if (isNegative()) {
+            -this
+        } else {
+            this
+        }
 
     operator fun component1(): Long {
         return numerator
