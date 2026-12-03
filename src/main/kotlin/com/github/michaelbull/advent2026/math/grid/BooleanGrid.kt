@@ -3,6 +3,37 @@ package com.github.michaelbull.advent2026.math.grid
 import com.github.michaelbull.advent2026.math.Vector2
 import java.util.BitSet
 
+fun String.toBooleanGrid(trueChar: Char): BooleanGrid {
+    return toBooleanGrid { it == trueChar }
+}
+
+fun Sequence<String>.toBooleanGrid(trueChar: Char): BooleanGrid {
+    return toBooleanGrid { it == trueChar }
+}
+
+fun List<String>.toBooleanGrid(trueChar: Char): BooleanGrid {
+    return toBooleanGrid { it == trueChar }
+}
+
+inline fun String.toBooleanGrid(crossinline predicate: (Char) -> Boolean): BooleanGrid {
+    return trimIndent().lineSequence().toBooleanGrid(predicate)
+}
+
+inline fun Sequence<String>.toBooleanGrid(crossinline predicate: (Char) -> Boolean): BooleanGrid {
+    return toList().toBooleanGrid(predicate)
+}
+
+inline fun List<String>.toBooleanGrid(crossinline predicate: (Char) -> Boolean): BooleanGrid {
+    val width = first().length
+    val height = size
+
+    return BooleanGrid(width, height) { (x, y) ->
+        val line = this[y]
+        val char = line[x]
+        predicate(char)
+    }
+}
+
 class BooleanGrid(
     val width: Int,
     val height: Int,
@@ -15,7 +46,8 @@ class BooleanGrid(
     val first = Vector2(xRange.first, yRange.first)
     val last = Vector2(xRange.last, yRange.last)
 
-    private val values = BitSet(width * height)
+    private val size = width * height
+    private val values = BitSet(size)
 
     init {
         require(width > 0) { "width must be positive, but was $width" }
@@ -103,6 +135,22 @@ class BooleanGrid(
         return Iterable(::positionsIterator)
     }
 
+    fun truePositionsIterator(): Iterator<Vector2> {
+        return positionsIterator(values::nextSetBit)
+    }
+
+    fun truePositions(): Iterable<Vector2> {
+        return Iterable(::truePositionsIterator)
+    }
+
+    fun falsePositionsIterator(): Iterator<Vector2> {
+        return positionsIterator(values::nextClearBit)
+    }
+
+    fun falsePositions(): Iterable<Vector2> {
+        return Iterable(::falsePositionsIterator)
+    }
+
     fun valuesIterator(): BooleanIterator {
         return ValueIterator()
     }
@@ -135,13 +183,13 @@ class BooleanGrid(
 
     override fun toString(): String {
         return yRange.joinToString(separator = "\n") { y ->
-            xRange.joinToString(separator = "") { x ->
+            String(CharArray(width) { x ->
                 if (this[x, y]) {
                     TRUE_CHAR
                 } else {
                     FALSE_CHAR
                 }
-            }
+            })
         }
     }
 
@@ -151,6 +199,17 @@ class BooleanGrid(
                 action(x, y)
             }
         }
+    }
+
+    private inline fun positionsIterator(crossinline nextIndex: (Int) -> Int): Iterator<Vector2> {
+        return generateSequence(nextIndex(0)) { index -> nextIndex(index + 1) }
+            .takeWhile { index -> index in 0..<size }
+            .map(::positionOf)
+            .iterator()
+    }
+
+    private fun positionOf(index: Int): Vector2 {
+        return Vector2(index % width, index / width)
     }
 
     private fun indexOf(position: Vector2): Int {
@@ -210,7 +269,7 @@ class BooleanGrid(
 
     private companion object {
         private const val DEFAULT_VALUE = false
-        private const val TRUE_CHAR = "#"
-        private const val FALSE_CHAR = "."
+        private const val TRUE_CHAR = '#'
+        private const val FALSE_CHAR = '.'
     }
 }

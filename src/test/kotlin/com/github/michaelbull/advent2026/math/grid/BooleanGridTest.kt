@@ -202,6 +202,50 @@ class BooleanGridTest {
     }
 
     @Test
+    fun `truePositions iterates true positions row by row`() {
+        val grid = BooleanGrid(width = 3, height = 2) { (x, y) ->
+            x == y || (x == 2 && y == 1)
+        }
+
+        val expected = listOf(
+            Vector2(0, 0),
+            Vector2(1, 1),
+            Vector2(2, 1),
+        )
+
+        assertEquals(expected, grid.truePositions().toList())
+    }
+
+    @Test
+    fun `falsePositions iterates false positions row by row`() {
+        val grid = BooleanGrid(width = 3, height = 2) { (x, y) ->
+            x != y && !(x == 2 && y == 1)
+        }
+
+        val expected = listOf(
+            Vector2(0, 0),
+            Vector2(1, 1),
+            Vector2(2, 1),
+        )
+
+        assertEquals(expected, grid.falsePositions().toList())
+    }
+
+    @Test
+    fun `truePositions is empty when all values are false`() {
+        val grid = BooleanGrid(width = 3, height = 2)
+
+        assertEquals(emptyList(), grid.truePositions().toList())
+    }
+
+    @Test
+    fun `falsePositions is empty when all values are true`() {
+        val grid = BooleanGrid(width = 3, height = 2) { true }
+
+        assertEquals(emptyList(), grid.falsePositions().toList())
+    }
+
+    @Test
     fun `positions iterates row by row`() {
         val grid = BooleanGrid(width = 3, height = 2) { (x, y) ->
             x == 1 && y == 0
@@ -301,6 +345,55 @@ class BooleanGridTest {
         }
 
         assertEquals(".#.\n...", grid.toString())
+    }
+
+    @Test
+    fun `toBooleanGrid reads true char as true`() {
+        val grid = """
+            oxo
+            ooo
+        """.toBooleanGrid('x')
+
+        assertTrue(grid[1, 0])
+    }
+
+    @Test
+    fun `toBooleanGrid reads other chars as false`() {
+        val grid = """
+            oxo
+            ooo
+        """.toBooleanGrid('x')
+
+        assertFalse(grid[0, 0])
+    }
+
+    @Test
+    fun `toBooleanGrid reads matching chars as true`() {
+        val grid = """
+            oxy
+            ooo
+        """.toBooleanGrid { it == 'x' || it == 'y' }
+
+        assertTrue(grid[2, 0])
+    }
+
+    @Test
+    fun `toBooleanGrid reads non-matching chars as false`() {
+        val grid = """
+            oxy
+            ooo
+        """.toBooleanGrid { it == 'x' || it == 'y' }
+
+        assertFalse(grid[0, 0])
+    }
+
+    @Test
+    fun `toBooleanGrid reverses toString`() {
+        val grid = BooleanGrid(width = 3, height = 2) { (x, y) ->
+            x == y
+        }
+
+        assertEquals(grid, grid.toString().toBooleanGrid('#'))
     }
 
     @Test
