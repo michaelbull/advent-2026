@@ -18,18 +18,7 @@ fun RationalMatrix.gaussJordanElimination(): Set<Int> {
         var column = 0
 
         while (column < columns && pivotRow < rows) {
-            val candidateRows = (pivotRow + 1)..<rows
-
-            val maxRow = candidateRows.fold(pivotRow) { max, candidate ->
-                val value = matrix[candidate][column].absoluteValue
-                val maxValue = matrix[max][column].absoluteValue
-
-                if (value > maxValue) {
-                    candidate
-                } else {
-                    max
-                }
-            }
+            val maxRow = (pivotRow..<rows).maxBy { row -> matrix[row][column].absoluteValue }
 
             if (!matrix[maxRow][column].isZero()) {
                 matrix.swapRows(pivotRow, maxRow)
