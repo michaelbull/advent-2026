@@ -13,8 +13,12 @@ enum class Color(val symbol: Char) {
     }
 }
 
+private val COLORS_BY_SYMBOL = Color.entries.associateBy(Color::symbol)
+
 fun Char.toColor(): Color {
-    return Color.entries.firstOrNull { it.symbol == this } ?: throw IllegalArgumentException("unknown color: $this")
+    return COLORS_BY_SYMBOL.getOrElse(this) {
+        throw IllegalArgumentException("unknown color: $this")
+    }
 }
 
 fun Sequence<Color>.distanceFrom(start: Color): Int {
