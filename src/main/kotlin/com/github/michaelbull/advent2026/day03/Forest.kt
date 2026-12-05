@@ -23,8 +23,8 @@ fun Vector2.isAnyAngleEdge(): Boolean {
 inline fun Forest.countSquares(isEdge: (Vector2) -> Boolean): Int {
     val trees = truePositions().toList()
 
-    return trees.sumOf { corner ->
-        trees.count { other ->
+    return trees.withIndex().sumOf { (index, corner) ->
+        trees.subList(index + 1, trees.size).count { other ->
             val edge = other - corner
             isEdge(edge) && isSquare(corner, edge)
         }
