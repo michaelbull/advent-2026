@@ -17,16 +17,15 @@ fun <T> Sequence<T>.mostCommon(count: Int): List<T> {
 }
 
 private fun <T> Grouping<T, T>.leastCommon(count: Int): List<T> {
-    return rankedByFrequency().take(count)
+    return eachCount()
+        .entries
+        .smallest(count, compareBy(Map.Entry<T, Int>::value))
+        .map(Map.Entry<T, Int>::key)
 }
 
 private fun <T> Grouping<T, T>.mostCommon(count: Int): List<T> {
-    return rankedByFrequency().takeLast(count)
-}
-
-private fun <T> Grouping<T, T>.rankedByFrequency(): List<T> {
     return eachCount()
         .entries
-        .sortedBy(Map.Entry<T, Int>::value)
+        .largest(count, compareBy(Map.Entry<T, Int>::value))
         .map(Map.Entry<T, Int>::key)
 }
