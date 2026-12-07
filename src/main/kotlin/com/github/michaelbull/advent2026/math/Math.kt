@@ -59,3 +59,11 @@ fun triangular(n: Int): Int {
 fun triangular(n: Long): Long {
     return (n * (n + 1)) / 2
 }
+
+/**
+ * Raises this number to the power of [exponent] with exact [Long] multiplication.
+ */
+fun Long.pow(exponent: Int): Long {
+    require(exponent >= 0) { "exponent must be non-negative, was $exponent" }
+    return (1..exponent).fold(1L) { result, _ -> result * this }
+}

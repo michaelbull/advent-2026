@@ -2,6 +2,7 @@ package com.github.michaelbull.advent2026.math
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 
 class MathTest {
 
@@ -83,5 +84,22 @@ class MathTest {
     @Test
     fun `triangular of long sums one to n`() {
         assertEquals(5_000_050_000L, triangular(100_000L))
+    }
+
+    @Test
+    fun `pow multiplies the number by itself exponent times`() {
+        assertEquals(1_000L, 10L.pow(3))
+    }
+
+    @Test
+    fun `pow of zero exponent is one`() {
+        assertEquals(1L, 10L.pow(0))
+    }
+
+    @Test
+    fun `pow throws for negative exponent`() {
+        assertFailsWith<IllegalArgumentException> {
+            10L.pow(-1)
+        }
     }
 }

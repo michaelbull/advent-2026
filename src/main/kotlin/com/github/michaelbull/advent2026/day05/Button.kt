@@ -1,5 +1,7 @@
 package com.github.michaelbull.advent2026.day05
 
+import com.github.michaelbull.advent2026.math.pow
+
 private const val DECIMAL = 10
 private const val OCTAL = 8
 
@@ -84,7 +86,7 @@ private fun MatchGroupCollection.toButton(): Button {
 private fun String.toAppend(): Append {
     return Append(
         digits = toLong(),
-        scale = (1..length).fold(1L) { scale, _ -> scale * DECIMAL },
+        scale = DECIMAL.toLong().pow(length),
     )
 }
 
