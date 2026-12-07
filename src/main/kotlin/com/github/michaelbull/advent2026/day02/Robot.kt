@@ -14,17 +14,17 @@ data class Robot(
     private fun moveTo(target: Color): Robot {
         return Robot(
             position = target,
-            instructions = instructions.decrement(target),
+            instructions = instructionsAfter(target),
         )
     }
-}
 
-private fun Map<Color, Int>.decrement(color: Color): Map<Color, Int> {
-    val count = getValue(color)
+    private fun instructionsAfter(target: Color): Map<Color, Int> {
+        val count = instructions.getValue(target)
 
-    return if (count == 1) {
-        this - color
-    } else {
-        this + (color to count - 1)
+        return if (count == 1) {
+            instructions - target
+        } else {
+            instructions + (target to count - 1)
+        }
     }
 }

@@ -1,5 +1,13 @@
 package com.github.michaelbull.advent2026.day02
 
+private val COLORS_BY_SYMBOL = Color.entries.associateBy(Color::symbol)
+
+fun Char.toColor(): Color {
+    return COLORS_BY_SYMBOL.getOrElse(this) {
+        throw IllegalArgumentException("unknown color: $this")
+    }
+}
+
 enum class Color(val symbol: Char) {
     RED('r'),
     ORANGE('o'),
@@ -10,14 +18,6 @@ enum class Color(val symbol: Char) {
 
     infix fun distanceTo(target: Color): Int {
         return (target.ordinal - ordinal - 1).mod(entries.size) + 1
-    }
-}
-
-private val COLORS_BY_SYMBOL = Color.entries.associateBy(Color::symbol)
-
-fun Char.toColor(): Color {
-    return COLORS_BY_SYMBOL.getOrElse(this) {
-        throw IllegalArgumentException("unknown color: $this")
     }
 }
 
