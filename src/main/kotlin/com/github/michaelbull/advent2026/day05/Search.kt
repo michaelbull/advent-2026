@@ -1,10 +1,5 @@
 package com.github.michaelbull.advent2026.day05
 
-data class Search(
-    val reached: Set<Long>,
-    val frontier: Set<Long>,
-)
-
 fun Long.toSearch(): Search {
     val values = setOf(this)
 
@@ -14,11 +9,17 @@ fun Long.toSearch(): Search {
     )
 }
 
-fun Search.expand(values: Set<Long>): Search {
-    val next = values - reached
+data class Search(
+    val reached: Set<Long>,
+    val frontier: Set<Long>,
+) {
 
-    return Search(
-        reached = reached + next,
-        frontier = next,
-    )
+    fun expand(values: Set<Long>): Search {
+        val next = values - reached
+
+        return Search(
+            reached = reached + next,
+            frontier = next,
+        )
+    }
 }

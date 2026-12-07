@@ -3,6 +3,20 @@ package com.github.michaelbull.advent2026.day05
 private const val DECIMAL = 10
 private const val OCTAL = 8
 
+fun String.toButton(): Button {
+    val label = removeSurrounding(prefix = "[", suffix = "]")
+
+    return when {
+        label == "oct" -> Octal
+        label == "bksp" -> Backspace
+        label.startsWith('*') -> Multiply(factor = label.drop(1).toLong())
+        label.startsWith('/') -> Divide(divisor = label.drop(1).toLong())
+        label.contains("->") -> label.toReplace()
+        label.all(Char::isDigit) -> label.toAppend()
+        else -> throw IllegalArgumentException("unknown button: $this")
+    }
+}
+
 sealed interface Button {
     fun press(value: Long): Long
 }
@@ -46,20 +60,6 @@ data object Octal : Button {
 data object Backspace : Button {
     override fun press(value: Long): Long {
         return value / DECIMAL
-    }
-}
-
-fun String.toButton(): Button {
-    val label = removeSurrounding(prefix = "[", suffix = "]")
-
-    return when {
-        label == "oct" -> Octal
-        label == "bksp" -> Backspace
-        label.startsWith('*') -> Multiply(factor = label.drop(1).toLong())
-        label.startsWith('/') -> Divide(divisor = label.drop(1).toLong())
-        label.contains("->") -> label.toReplace()
-        label.all(Char::isDigit) -> label.toAppend()
-        else -> throw IllegalArgumentException("unknown button: $this")
     }
 }
 

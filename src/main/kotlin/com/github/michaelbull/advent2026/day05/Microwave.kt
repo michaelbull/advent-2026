@@ -2,98 +2,106 @@ package com.github.michaelbull.advent2026.day05
 
 import java.util.BitSet
 
-typealias Microwave = List<Button>
-
-private const val INITIAL_VALUE = 0
-private val INITIAL_SEARCH = INITIAL_VALUE.toLong().toSearch()
-
-private const val DISPLAY_SIZE = 10_000
-private val DISPLAY_VALUES = 0..<DISPLAY_SIZE
-
 fun Sequence<String>.toMicrowave(): Microwave {
-    return single()
+    val buttons = single()
         .split(" ")
         .map(String::toButton)
+
+    return Microwave(buttons)
 }
 
-fun Microwave.sumReachableWithin(presses: Int): Long {
-    return generateSequence(INITIAL_SEARCH, ::expand)
-        .elementAt(presses)
-        .reached
-        .sum()
-}
+@JvmInline
+value class Microwave(
+    private val buttons: List<Button>,
+) {
 
-fun Microwave.sumReachableOnDisplay(): Long {
-    val reached = BitSet(DISPLAY_SIZE)
-    val queue = IntArray(DISPLAY_SIZE)
-
-    reached.set(INITIAL_VALUE)
-    queue[0] = INITIAL_VALUE
-
-    fill(
-        reached = reached,
-        queue = queue,
-        head = 0,
-        tail = 1,
-    )
-
-    return DISPLAY_VALUES.sumOf { value ->
-        if (reached[value]) {
-            value.toLong()
-        } else {
-            0L
-        }
+    fun sumReachableWithin(presses: Int): Long {
+        return generateSequence(INITIAL_SEARCH, ::expand)
+            .elementAt(presses)
+            .reached
+            .sum()
     }
-}
 
-private fun Microwave.expand(search: Search): Search {
-    val pressed = buildSet {
-        for (value in search.frontier) {
-            for (button in this@expand) {
-                add(button.press(value))
+    fun sumReachableOnDisplay(): Long {
+        val reached = BitSet(DISPLAY_SIZE)
+        val queue = IntArray(DISPLAY_SIZE)
+
+        reached.set(INITIAL_VALUE)
+        queue[0] = INITIAL_VALUE
+
+        fill(
+            reached = reached,
+            queue = queue,
+            head = 0,
+            tail = 1,
+        )
+
+        return DISPLAY_VALUES.sumOf { value ->
+            if (reached[value]) {
+                value.toLong()
+            } else {
+                0L
             }
         }
     }
 
-    return search.expand(pressed)
-}
+    private fun expand(search: Search): Search {
+        val pressed = buildSet {
+            for (value in search.frontier) {
+                for (button in buttons) {
+                    add(button.press(value))
+                }
+            }
+        }
 
-private tailrec fun Microwave.fill(
-    reached: BitSet,
-    queue: IntArray,
-    head: Int,
-    tail: Int,
-) {
-    if (head >= tail) return
+        return search.expand(pressed)
+    }
 
-    val value = queue[head]
+    private tailrec fun fill(
+        reached: BitSet,
+        queue: IntArray,
+        head: Int,
+        tail: Int,
+    ) {
+        if (head < tail) {
+            val value = queue[head]
 
-    val nextTail = fold(tail) { end, button ->
-        val pressed = button.pressOnDisplay(value)
+            val nextTail = buttons.fold(tail) { end, button ->
+                val pressed = pressOnDisplay(button, value)
 
-        if (reached[pressed]) {
-            end
-        } else {
-            reached.set(pressed)
-            queue[end] = pressed
-            end + 1
+                if (reached[pressed]) {
+                    end
+                } else {
+                    reached.set(pressed)
+                    queue[end] = pressed
+                    end + 1
+                }
+            }
+
+            fill(
+                reached = reached,
+                queue = queue,
+                head = head + 1,
+                tail = nextTail,
+            )
         }
     }
 
-    fill(
-        reached = reached,
-        queue = queue,
-        head = head + 1,
-        tail = nextTail,
-    )
-}
+    private fun pressOnDisplay(button: Button, value: Int): Int {
+        val pressed = button.press(value.toLong())
 
-private fun Button.pressOnDisplay(value: Int): Int {
-    val pressed = press(value.toLong())
+        return if (pressed in DISPLAY_VALUES) {
+            pressed.toInt()
+        } else {
+            value
+        }
+    }
 
-    return if (pressed in DISPLAY_VALUES) {
-        pressed.toInt()
-    } else {
-        value
+    private companion object {
+        private const val INITIAL_VALUE = 0
+        private val INITIAL_SEARCH = INITIAL_VALUE.toLong().toSearch()
+
+        private const val DISPLAY_SIZE = 10_000
+        private val DISPLAY_VALUES = 0..<DISPLAY_SIZE
     }
 }

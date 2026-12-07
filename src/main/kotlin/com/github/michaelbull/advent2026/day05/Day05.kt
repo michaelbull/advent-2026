@@ -4,8 +4,6 @@ import com.github.michaelbull.advent2026.Puzzle
 
 object Day05 : Puzzle<Microwave, Long>(day = 5) {
 
-    private const val PRESSES = 3
-
     override fun parse(lines: Sequence<String>): Microwave {
         return lines.toMicrowave()
     }
@@ -16,7 +14,7 @@ object Day05 : Puzzle<Microwave, Long>(day = 5) {
     )
 
     fun part1(input: Microwave): Long {
-        return input.sumReachableWithin(PRESSES)
+        return input.sumReachableWithin(3)
     }
 
     fun part2(input: Microwave): Long {
