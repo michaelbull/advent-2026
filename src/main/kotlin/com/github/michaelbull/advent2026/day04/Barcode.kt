@@ -1,31 +1,45 @@
 package com.github.michaelbull.advent2026.day04
 
-typealias Barcode = String
-
-private const val UNKNOWN = '?'
-
-fun Barcode.fewestInstructions(): Int {
-    return (1..length).first(::isRepeatedEvery)
+fun Sequence<String>.toBarcodes(): Sequence<Barcode> {
+    return map(::Barcode)
 }
 
-private fun Barcode.isRepeatedEvery(period: Int): Boolean {
-    return (0..<period).all { instruction ->
-        knownColorsPrintedBy(instruction, period).allEqual()
+fun Sequence<Barcode>.join(): Barcode {
+    return Barcode(joinToString(separator = "", transform = Barcode::colors))
+}
+
+@JvmInline
+value class Barcode(
+    val colors: String,
+) {
+
+    fun fewestInstructions(): Int {
+        return (1..colors.length).first(::isRepeatedEvery)
     }
-}
 
-private fun Barcode.knownColorsPrintedBy(instruction: Int, period: Int): Sequence<Char> {
-    return (instruction..<length step period)
-        .asSequence()
-        .map(::get)
-        .filter(::isKnown)
-}
+    private fun isRepeatedEvery(period: Int): Boolean {
+        return (0..<period).all { instruction ->
+            knownColorsPrintedBy(instruction, period).allEqual()
+        }
+    }
 
-private fun isKnown(color: Char): Boolean {
-    return color != UNKNOWN
-}
+    private fun knownColorsPrintedBy(instruction: Int, period: Int): Sequence<Char> {
+        return (instruction..<colors.length step period)
+            .asSequence()
+            .map(colors::get)
+            .filter(::isKnown)
+    }
 
-private fun <T> Sequence<T>.allEqual(): Boolean {
-    val first = firstOrNull()
-    return all { it == first }
+    private fun isKnown(color: Char): Boolean {
+        return color != UNKNOWN
+    }
+
+    private fun <T> Sequence<T>.allEqual(): Boolean {
+        val first = firstOrNull()
+        return all { it == first }
+    }
+
+    private companion object {
+        private const val UNKNOWN = '?'
+    }
 }
