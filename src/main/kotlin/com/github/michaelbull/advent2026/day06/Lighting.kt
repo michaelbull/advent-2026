@@ -4,6 +4,8 @@ import com.github.michaelbull.advent2026.math.Vector2
 
 typealias Light = Int
 
+private val CONNECTIONS = """(\d+)-(\d+(?:,\d+)*)""".toRegex()
+
 fun Sequence<String>.toLighting(): Lighting {
     val connections = buildMap {
         for (line in this@toLighting) {
@@ -111,12 +113,18 @@ value class Lighting(
 }
 
 private fun MutableMap<Light, MutableSet<Light>>.putConnections(line: String) {
-    val [light, connections] = line.split("-")
-    val from = light.toInt()
+    val match = CONNECTIONS.matchEntire(line)
 
-    for (to in connections.split(",").map(String::toInt)) {
-        getOrPut(from, ::mutableSetOf).add(to)
-        getOrPut(to, ::mutableSetOf).add(from)
+    if (match != null) {
+        val [light, connections] = match.destructured
+        val from = light.toInt()
+
+        for (to in connections.split(",").map(String::toInt)) {
+            getOrPut(from, ::mutableSetOf).add(to)
+            getOrPut(to, ::mutableSetOf).add(from)
+        }
+    } else {
+        throw IllegalArgumentException("unknown connections: $line")
     }
 }
 
