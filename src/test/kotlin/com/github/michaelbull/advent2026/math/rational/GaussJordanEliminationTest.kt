@@ -75,4 +75,31 @@ class GaussJordanEliminationTest {
 
         assertEquals(Rational(12), matrix[1][2])
     }
+
+    @Test
+    fun `gaussJordanElimination solves every constant column`() {
+        val matrix = arrayOf(
+            arrayOf(Rational(1), Rational(1), Rational(3), Rational(5)),
+            arrayOf(Rational(1), Rational(-1), Rational(1), Rational(1)),
+        )
+
+        matrix.gaussJordanElimination(constantColumns = 2)
+
+        val expected = listOf(
+            listOf(Rational(2), Rational(3)),
+            listOf(Rational(1), Rational(2)),
+        )
+
+        assertEquals(expected, matrix.map { row -> row.takeLast(2) })
+    }
+
+    @Test
+    fun `gaussJordanElimination does not pivot on constant columns`() {
+        val matrix = arrayOf(
+            arrayOf(Rational(1), Rational(2), Rational(3), Rational(1)),
+            arrayOf(Rational(2), Rational(4), Rational(7), Rational(5)),
+        )
+
+        assertEquals(setOf(0), matrix.gaussJordanElimination(constantColumns = 2))
+    }
 }

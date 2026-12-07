@@ -4,14 +4,18 @@ package com.github.michaelbull.advent2026.math.rational
  * Performs in-place Gauss-Jordan elimination with partial pivoting to
  * transform this augmented matrix into reduced row echelon form (RREF).
  *
+ * The last [constantColumns] columns hold the constant terms. Each one is a
+ * separate system that shares the same coefficients, so a single elimination
+ * solves all of them. Constant columns are never chosen as pivots.
+ *
  * Returns the set of pivot column indices.
  *
  * @see <a href="https://web.mit.edu/10.001/Web/Course_Notes/GaussElimPivoting.html">MIT - Gauss Elimination with Partial Pivoting</a>
  */
-fun RationalMatrix.gaussJordanElimination(): Set<Int> {
+fun RationalMatrix.gaussJordanElimination(constantColumns: Int = 1): Set<Int> {
     val matrix = this
     val rows = matrix.size
-    val columns = matrix.first().size - 1
+    val columns = matrix.first().size - constantColumns
 
     return buildSet {
         var pivotRow = 0

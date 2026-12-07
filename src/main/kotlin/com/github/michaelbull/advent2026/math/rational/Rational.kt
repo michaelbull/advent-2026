@@ -209,7 +209,7 @@ value class Rational private constructor(
 
     companion object {
         private const val TERM_BITS = UInt.SIZE_BITS
-        private val TERM_MASK = UInt.MAX_VALUE.toLong()
+        private const val TERM_MASK = UInt.MAX_VALUE.toLong()
 
         val ZERO = Rational(pack(numerator = 0L, denominator = 1L))
         val ONE = Rational(pack(numerator = 1L, denominator = 1L))
