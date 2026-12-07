@@ -26,23 +26,17 @@ value class Microwave(
         val reached = BitSet(DISPLAY_SIZE)
         val queue = IntArray(DISPLAY_SIZE)
 
-        reached.set(INITIAL_VALUE)
-        queue[0] = INITIAL_VALUE
-
         fill(
             reached = reached,
             queue = queue,
             head = 0,
-            tail = 1,
+            tail = enqueue(reached, queue, 0, INITIAL_VALUE),
         )
 
-        return DISPLAY_VALUES.sumOf { value ->
-            if (reached[value]) {
-                value.toLong()
-            } else {
-                0L
-            }
-        }
+        return DISPLAY_VALUES
+            .asSequence()
+            .filter(reached::get)
+            .sumOf(Int::toLong)
     }
 
     private fun expand(search: Search): Search {
@@ -67,15 +61,7 @@ value class Microwave(
             val value = queue[head]
 
             val nextTail = buttons.fold(tail) { end, button ->
-                val pressed = pressOnDisplay(button, value)
-
-                if (reached[pressed]) {
-                    end
-                } else {
-                    reached.set(pressed)
-                    queue[end] = pressed
-                    end + 1
-                }
+                enqueue(reached, queue, end, pressOnDisplay(button, value))
             }
 
             fill(
@@ -84,6 +70,16 @@ value class Microwave(
                 head = head + 1,
                 tail = nextTail,
             )
+        }
+    }
+
+    private fun enqueue(reached: BitSet, queue: IntArray, tail: Int, value: Int): Int {
+        return if (reached[value]) {
+            tail
+        } else {
+            reached.set(value)
+            queue[tail] = value
+            tail + 1
         }
     }
 

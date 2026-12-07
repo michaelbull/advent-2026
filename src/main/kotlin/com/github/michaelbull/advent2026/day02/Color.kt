@@ -22,9 +22,9 @@ enum class Color(val symbol: Char) {
 }
 
 fun Sequence<Color>.distanceFrom(start: Color): Int {
-    return fold(start to 0) { [position, distance], target ->
-        target to (distance + (position distanceTo target))
-    }.second
+    return (sequenceOf(start) + this)
+        .zipWithNext(Color::distanceTo)
+        .sum()
 }
 
 fun List<Color>.furthestRouteFrom(start: Color): Sequence<Color> {

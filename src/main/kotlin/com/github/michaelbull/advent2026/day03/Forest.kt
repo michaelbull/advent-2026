@@ -19,10 +19,14 @@ value class Forest(
         val trees = trees()
 
         return trees.withIndex().sumOf { (val index, val corner = value) ->
-            trees.subList(index + 1, trees.size).count { other ->
-                val edge = other - corner
-                isEdge(edge) && isSquare(corner, edge)
-            }
+            countSquaresFrom(corner, trees.subList(index + 1, trees.size), isEdge)
+        }
+    }
+
+    inline fun countSquaresFrom(corner: Vector2, others: List<Vector2>, isEdge: (Vector2) -> Boolean): Int {
+        return others.count { other ->
+            val edge = other - corner
+            isEdge(edge) && isSquare(corner, edge)
         }
     }
 
