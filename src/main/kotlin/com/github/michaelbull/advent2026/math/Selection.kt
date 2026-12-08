@@ -9,7 +9,7 @@ import java.util.PriorityQueue
  * `O(count)` space instead of sorting every element.
  */
 fun <T> Iterable<T>.smallest(count: Int, comparator: Comparator<T>): List<T> {
-    require(count >= 0) { "count must be non-negative, was $count" }
+    require(count >= 0) { "count must be non-negative, but was $count" }
 
     val heap = PriorityQueue(comparator.reversed())
 

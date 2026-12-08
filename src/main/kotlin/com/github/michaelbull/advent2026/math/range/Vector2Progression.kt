@@ -10,8 +10,8 @@ infix fun Vector2.downTo(to: Vector2): Vector2Progression {
 }
 
 infix fun Vector2Progression.step(step: Vector2): Vector2Progression {
-    require(step.x >= 0) { "Step X must be non-negative, was: ${step.x}." }
-    require(step.y >= 0) { "Step Y must be non-negative, was: ${step.y}." }
+    require(step.x >= 0) { "step.x must be non-negative, but was ${step.x}" }
+    require(step.y >= 0) { "step.y must be non-negative, but was ${step.y}" }
 
     val progressionStep = Vector2(
         x = if (this.step.x > 0) step.x else -step.x,
@@ -43,7 +43,7 @@ open class Vector2Progression internal constructor(
     private val isEmpty = isProgressionEmpty(start, endInclusive, step)
 
     init {
-        require(step != ZERO) { "Step must be non-zero." }
+        require(step != ZERO) { "step must be non-zero, but was $step" }
     }
 
     override fun iterator(): Iterator<Vector2> {
