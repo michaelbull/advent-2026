@@ -72,21 +72,6 @@ class MathTest {
     }
 
     @Test
-    fun `triangular of zero is zero`() {
-        assertEquals(0, triangular(0))
-    }
-
-    @Test
-    fun `triangular sums one to n`() {
-        assertEquals(15, triangular(5))
-    }
-
-    @Test
-    fun `triangular of long sums one to n`() {
-        assertEquals(5_000_050_000L, triangular(100_000L))
-    }
-
-    @Test
     fun `pow multiplies the number by itself exponent times`() {
         assertEquals(1_000L, 10L.pow(3))
     }

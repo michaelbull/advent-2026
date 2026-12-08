@@ -47,20 +47,6 @@ fun Sequence<Long>.leastCommonMultiple(): Long {
 }
 
 /**
- * Calculates the [triangular number](https://en.wikipedia.org/wiki/Triangular_number) of [n].
- */
-fun triangular(n: Int): Int {
-    return (n * (n + 1)) / 2
-}
-
-/**
- * Calculates the [triangular number](https://en.wikipedia.org/wiki/Triangular_number) of [n].
- */
-fun triangular(n: Long): Long {
-    return (n * (n + 1)) / 2
-}
-
-/**
  * Raises this number to the power of [exponent] with exact [Long] multiplication.
  */
 fun Long.pow(exponent: Int): Long {
