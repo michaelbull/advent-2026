@@ -35,14 +35,14 @@ enum class Direction(val translation: Vector2) {
     }
 
     companion object {
-        val CARDINALS: EnumSet<Direction> = EnumSet.of(
+        val CARDINALS: Set<Direction> = EnumSet.of(
             NORTH,
             EAST,
             SOUTH,
             WEST,
         )
 
-        val INTERCARDINALS: EnumSet<Direction> = EnumSet.of(
+        val INTERCARDINALS: Set<Direction> = EnumSet.of(
             NORTH_EAST,
             SOUTH_EAST,
             SOUTH_WEST,
