@@ -10,6 +10,7 @@ import com.github.michaelbull.advent2026.day07.Day07
 import com.github.michaelbull.advent2026.day08.Day08
 import com.github.michaelbull.advent2026.day09.Day09
 import com.github.michaelbull.advent2026.day10.Day10
+import com.github.michaelbull.advent2026.day11.Day11
 import kotlin.time.measureTimedValue
 
 fun main() {
@@ -24,6 +25,7 @@ fun main() {
         Day08,
         Day09,
         Day10,
+        Day11,
     )
 
     for (puzzle in puzzles) {
