@@ -34,6 +34,19 @@ enum class Direction(val translation: Vector2) {
         return other + translation
     }
 
+    fun opposite(): Direction {
+        return when (this) {
+            NORTH -> SOUTH
+            EAST -> WEST
+            SOUTH -> NORTH
+            WEST -> EAST
+            NORTH_EAST -> SOUTH_WEST
+            SOUTH_EAST -> NORTH_WEST
+            SOUTH_WEST -> NORTH_EAST
+            NORTH_WEST -> SOUTH_EAST
+        }
+    }
+
     companion object {
         val CARDINALS: Set<Direction> = EnumSet.of(
             NORTH,
