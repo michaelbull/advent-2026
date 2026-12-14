@@ -9,19 +9,7 @@ import java.util.PriorityQueue
  * `O(count)` space instead of sorting every element.
  */
 fun <T> Iterable<T>.smallest(count: Int, comparator: Comparator<T>): List<T> {
-    require(count >= 0) { "count must be non-negative, but was $count" }
-
-    val heap = PriorityQueue(comparator.reversed())
-
-    for (element in this) {
-        heap.add(element)
-
-        if (heap.size > count) {
-            heap.poll()
-        }
-    }
-
-    return List(heap.size) { heap.poll() }.asReversed()
+    return largest(count, comparator.reversed()).asReversed()
 }
 
 /**
@@ -31,5 +19,17 @@ fun <T> Iterable<T>.smallest(count: Int, comparator: Comparator<T>): List<T> {
  * `O(count)` space instead of sorting every element.
  */
 fun <T> Iterable<T>.largest(count: Int, comparator: Comparator<T>): List<T> {
-    return smallest(count, comparator.reversed()).asReversed()
+    require(count >= 0) { "count must be non-negative, but was $count" }
+
+    val heap = PriorityQueue(comparator)
+
+    for (element in this) {
+        heap.add(element)
+
+        if (heap.size > count) {
+            heap.poll()
+        }
+    }
+
+    return List(heap.size) { heap.poll() }
 }
